@@ -27,6 +27,7 @@ function TooltipGenerator() {
         <BaseGenerator<TooltipRequest>
             defaultRequest={recoveredRequest || new TooltipRequest()}
             endpoint="/generator/tooltip"
+            supportsAnsi
         >
             {(currentRequest, setCurrentRequest) => (
                 <>

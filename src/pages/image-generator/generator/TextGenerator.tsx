@@ -20,6 +20,7 @@ function TextGenerator() {
         <BaseGenerator<TextRequest>
             defaultRequest={recoveredRequest || new TextRequest()}
             endpoint="/generator/text"
+            supportsAnsi
         >
             {(currentRequest, setCurrentRequest) => (
                 <>
