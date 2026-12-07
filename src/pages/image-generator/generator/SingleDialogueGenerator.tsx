@@ -19,6 +19,7 @@ function SingleDialogueGenerator() {
         <BaseGenerator<SingleDialogueRequest>
             defaultRequest={recoveredRequest || new SingleDialogueRequest()}
             endpoint="/generator/dialogue/single"
+            supportsAnsi
         >
             {(currentRequest, setCurrentRequest) => (
                 <>

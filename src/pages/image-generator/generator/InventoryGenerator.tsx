@@ -20,6 +20,7 @@ function InventoryGenerator() {
         <BaseGenerator<InventoryRequest>
             defaultRequest={recoveredRequest || new InventoryRequest()}
             endpoint="/generator/inventory"
+            supportsAnsi
         >
             {(currentRequest, setCurrentRequest) => {
                 return (

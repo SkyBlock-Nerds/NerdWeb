@@ -18,6 +18,7 @@ function MultiDialogueGenerator() {
         <BaseGenerator<MultiDialogueRequest>
             defaultRequest={recoveredRequest || new MultiDialogueRequest()}
             endpoint="/generator/dialogue/multi"
+            supportsAnsi
         >
             {(currentRequest, setCurrentRequest) => (
                 <>

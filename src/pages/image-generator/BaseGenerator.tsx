@@ -8,14 +8,21 @@ import {useLocation} from "react-router-dom";
 import ShareButton from "../../components/ShareButton.tsx";
 import {FullGeneratorData} from "../../services/FullGeneratorData.ts";
 import ROUTES from "../../Routes.ts";
+import postGetAnsi from "../../api-client/requests/PostGetAnsi.ts";
 
 interface BaseGeneratorProps<T> {
     defaultRequest: T;
     endpoint: string;
+    supportsAnsi?: boolean;
     children: (currentRequest: T, setCurrentRequest: React.Dispatch<React.SetStateAction<T>>) => React.ReactNode;
 }
 
-function BaseGenerator<T extends object>({defaultRequest, endpoint, children}: BaseGeneratorProps<T>) {
+function BaseGenerator<T extends object>({
+    defaultRequest,
+    endpoint,
+    supportsAnsi = false,
+    children,
+}: BaseGeneratorProps<T>) {
     const [currentRequest, setCurrentRequest] = useState<T>(defaultRequest);
     const [output, setOutput] = useState<string | undefined>(useLocation().state?.recoveredImage || undefined);
     const [error, setError] = useState<string | undefined>(undefined);
@@ -44,6 +51,16 @@ function BaseGenerator<T extends object>({defaultRequest, endpoint, children}: B
                 error.message ||
                 "An error occurred while generating the image.",
             );
+        }
+    };
+
+    const handleRenderAnsi = async () => {
+        try {
+            const ansi = await postGetAnsi(`${endpoint}/ansi`, currentRequest);
+            await navigator.clipboard.writeText(ansi);
+            alert("ANSI copied to clipboard!");
+        } catch (error) {
+            console.error("Failed to render ANSI or copy to clipboard: ", error);
         }
     };
 
@@ -76,6 +93,13 @@ function BaseGenerator<T extends object>({defaultRequest, endpoint, children}: B
                             shareEndpoint={ROUTES.SHARE.GENERATOR}
                         />
                     </span>
+                    {supportsAnsi && (
+                        <span className="ms-1">
+                            <button className="btn btn-secondary" onClick={handleRenderAnsi}>
+                                Copy rendered ANSI
+                            </button>
+                        </span>
+                    )}
                 </div>
                 <div className="col-md-6 mt-2">
                     <OutputDisplay outputImg={output} error={error}/>
