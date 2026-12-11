@@ -1,6 +1,38 @@
+import { useEffect, useState } from "react";
+import Ansi from "ansi-to-react";
+import AnsiRequest from "../../api-client/api-models/generator/AnsiRequest.ts";
+import { postGetHalfAnsi } from "../../api-client/requests/PostGetAnsi.ts";
 import colorMap from "./ColorCodes";
 
 function StyleCodeParser({ textToBeParsed }: { textToBeParsed: string | undefined }) {
+    const [ansiResult, setAnsiResult] = useState<{ source: string; ansi: string } | null>(null);
+
+    useEffect(() => {
+        if (!textToBeParsed) {
+            return;
+        }
+
+        let isCurrentRequest = true;
+        const timeout = window.setTimeout(() => {
+            void postGetHalfAnsi(new AnsiRequest(textToBeParsed))
+                .then((ansi) => {
+                    if (isCurrentRequest) {
+                        setAnsiResult({ source: textToBeParsed, ansi });
+                    }
+                })
+                .catch((error: unknown) => {
+                    if (isCurrentRequest) {
+                        console.error("Failed to render ANSI preview:", error);
+                    }
+                });
+        }, import.meta.env.VITE_ANSI_RENDER_COOLDOWN || 3000);
+
+        return () => {
+            isCurrentRequest = false;
+            window.clearTimeout(timeout);
+        };
+    }, [textToBeParsed]);
+
     const parseTextWithStyles = (
         text: string, defaultCode?: string,
     ) => {
@@ -98,7 +130,9 @@ function StyleCodeParser({ textToBeParsed }: { textToBeParsed: string | undefine
 
     return (
         <>
-            {textToBeParsed && parseTextWithStyles(textToBeParsed, "&7")}
+            {textToBeParsed && ansiResult?.source === textToBeParsed
+                ? <span style={{ whiteSpace: "pre-wrap" }}><Ansi className="style-code-parser-ansi">{ansiResult.ansi}</Ansi></span>
+                : textToBeParsed && parseTextWithStyles(textToBeParsed, "&7")}
         </>
     );
 }
