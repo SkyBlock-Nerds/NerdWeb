@@ -6,6 +6,10 @@ body {
     color: white;
 }
 
+.style-code-parser-ansi {
+    font-family: inherit;
+}
+
 .primary-color {
     background-color: var(--primary-bg-color);
     color: var(--primary-text-color);
